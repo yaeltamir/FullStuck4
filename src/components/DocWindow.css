@@ -1,0 +1,94 @@
+.doc-window {
+  display: flex; flex-direction: column;
+  flex: 1; min-width: 220px;
+  background: var(--bg1);
+  border: 1px solid var(--border1);
+  border-radius: var(--radius-lg);
+  overflow: hidden; cursor: pointer;
+  transition: border-color .2s, flex .35s ease, box-shadow .2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.doc-window:hover { border-color: var(--border2); box-shadow: 0 4px 16px rgba(0,0,0,0.09); }
+.doc-window--active {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-glow), 0 4px 16px rgba(0,0,0,0.09) !important;
+  cursor: default;
+}
+
+.doc-titlebar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--bg2); border-bottom: 1px solid var(--border1);
+  flex-shrink: 0; gap: 8px;
+}
+.doc-titlebar-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.doc-titlebar-right { display: flex; gap: 4px; }
+
+.doc-dirty-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+.doc-title-input {
+  background: transparent; border: none;
+  color: var(--text0); font-size: 12px; font-weight: 600;
+  font-family: var(--font-ui); width: 100%; outline: none;
+  letter-spacing: .02em;
+}
+.doc-title-input::placeholder { color: var(--text3); }
+
+.doc-win-btn {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid var(--border1); font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  transition: .15s; background: var(--bg3); color: var(--text2);
+}
+.doc-win-btn--close:hover {
+  background: var(--red-dim); border-color: rgba(192,57,43,.3); color: var(--red);
+}
+
+.doc-content {
+  flex: 1; overflow-y: auto; padding: 20px 22px;
+  line-height: 1.85; word-break: break-word; white-space: pre-wrap; min-height: 0;
+  background: var(--bg1); color: var(--text0);
+}
+.doc-content--empty::before {
+  content: attr(data-placeholder); color: var(--text3);
+  font-style: italic; font-size: 13px; pointer-events: none;
+}
+.doc-content span { white-space: pre-wrap; }
+
+.doc-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 12px; background: var(--bg2); border-top: 1px solid var(--border0);
+  font-size: 10px; color: var(--text2); flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+.doc-save-state.dirty { color: var(--accent); font-weight: 600; }
+.doc-save-state.saved { color: var(--green); }
+
+/* Blinking text cursor */
+.doc-cursor {
+  display: inline-block;
+  width: 2px; height: 1.2em;
+  background: #2d7d46;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+  border-radius: 1px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.doc-cursor-pos {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+}
+
+/* RTL support */
+.doc-content[dir="rtl"] {
+  text-align: right;
+  direction: rtl;
+}

@@ -1,0 +1,71 @@
+/* ─── GLOBAL RESET & VARIABLES ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Palette – clean light theme */
+  --bg0: #f5f4f0;
+  --bg1: #ffffff;
+  --bg2: #f0eeea;
+  --bg3: #e8e5e0;
+  --bg4: #dedad4;
+  --bg5: #ccc8c0;
+
+  --accent:  #2d7d46;
+  --accent2: #236038;
+  --accent3: #1a4a2b;
+  --accent-dim: rgba(45,125,70,0.10);
+  --accent-glow: rgba(45,125,70,0.20);
+
+  --green:  #2d7d46;
+  --green-dim: rgba(45,125,70,0.12);
+  --red:    #c0392b;
+  --red-dim: rgba(192,57,43,0.10);
+  --blue:   #2563a8;
+  --blue-dim: rgba(37,99,168,0.10);
+  --purple: #7c3aad;
+
+  --text0: #1a1814;
+  --text1: #3d3a34;
+  --text2: #7a746a;
+  --text3: #aaa49c;
+
+  --border0: rgba(0,0,0,0.05);
+  --border1: rgba(0,0,0,0.09);
+  --border2: rgba(0,0,0,0.15);
+  --border-accent: rgba(45,125,70,0.35);
+
+  /* Typography */
+  --font-ui: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-serif: 'Lora', serif;
+
+  /* Layout */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --kb-height: 186px;
+  --toolbar-height: 48px;
+  --header-height: 48px;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg0);
+  color: var(--text0);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg5); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+button { font-family: var(--font-ui); cursor: pointer; }
+input, select, textarea { font-family: var(--font-ui); }
+select option { background: var(--bg1); }
