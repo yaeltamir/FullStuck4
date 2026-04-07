@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import './Modals.css';
+import '../styles/Modals.css';
 import { listFiles, deleteFile } from '../utils/storage';
 
 /* ─── BACKDROP ─── */

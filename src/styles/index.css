@@ -35,7 +35,7 @@
   --border-accent: rgba(45,125,70,0.35);
 
   /* Typography */
-  --font-ui: 'Syne', sans-serif;
+  --font-ui: 'Inter', 'Heebo', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --font-serif: 'Lora', serif;
 

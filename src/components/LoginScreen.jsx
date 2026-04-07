@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './LoginScreen.css';
+import '../styles/LoginScreen.css';
 import { authenticate, registerUser, setSession } from '../utils/storage';
 import { QuillLogoFull } from './QuillLogo';
 

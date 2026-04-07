@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './Key.css';
+import '../styles/Key.css';
 
 export default function Key({ label, display, wide, wider, widest, isAction, isSpecial, onClick }) {
   const [pressed, setPressed] = useState(false);

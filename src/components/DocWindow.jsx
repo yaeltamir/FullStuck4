@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useCallback } from 'react';
-import './DocWindow.css';
+import '../styles/DocWindow.css';
+import { findMatchIndices } from '../utils/textModel';
 
 // Detect if a string contains Hebrew characters
 function isHebrew(text) {
@@ -27,6 +28,7 @@ export default function DocWindow({
   onCursorChange,  // (docId, pos) => void
   // needed so App can insert/delete at cursor
   onContentClick,  // (docId) => void
+  searchTerm,      // highlight matches
 }) {
   const contentRef = useRef(null);
   const dir = getDocDirection(doc.tokens);
@@ -35,7 +37,10 @@ export default function DocWindow({
   // Each span gets data-idx so click → cursor position mapping works
   function buildContent() {
     if (doc.tokens.length === 0) return null;
+    const matchIndices = searchTerm ? findMatchIndices(doc.tokens, searchTerm) : new Set();
+
     return doc.tokens.map((t, i) => {
+      const isMatch = matchIndices.has(i);
       const st = {
         fontFamily: t.font === 'inherit' ? undefined : t.font,
         fontSize: t.size + 'px',
@@ -43,6 +48,9 @@ export default function DocWindow({
         fontWeight: t.bold ? 'bold' : 'normal',
         fontStyle: t.italic ? 'italic' : 'normal',
         cursor: 'text',
+        // search highlight
+        background: isMatch ? 'rgba(255, 200, 0, 0.45)' : undefined,
+        borderRadius: isMatch ? '2px' : undefined,
         // highlight token after cursor position
         outline: (isActive && cursorPos === i) ? '1px solid rgba(45,125,70,0.5)' : undefined,
         borderLeft: (isActive && cursorPos === i && dir === 'ltr') ? '2px solid #2d7d46' : undefined,

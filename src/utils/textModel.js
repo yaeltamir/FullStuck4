@@ -1,7 +1,7 @@
 // ─── TOKEN & DOCUMENT MODEL ───
 
 export function defaultStyle() {
-  return { font: 'inherit', size: 16, color: '#f0ede6', bold: false, italic: false };
+  return { font: 'inherit', size: 16, color: '#000000', bold: false, italic: false };
 }
 
 export function makeToken(text, style) {
@@ -33,6 +33,35 @@ export function deleteLastWord(tokens) {
   return arr;
 }
 
+// Find all token indices that are part of a match for searchTerm
+export function findMatchIndices(tokens, searchTerm) {
+  if (!searchTerm) return new Set();
+  const text = tokens.map(t => t.text).join('');
+  const indices = new Set();
+  let idx = 0;
+  while (true) {
+    const pos = text.indexOf(searchTerm, idx);
+    if (pos === -1) break;
+    for (let i = pos; i < pos + searchTerm.length; i++) indices.add(i);
+    idx = pos + 1;
+  }
+  return indices;
+}
+
+// Count occurrences of searchTerm in tokens
+export function countMatches(tokens, searchTerm) {
+  if (!searchTerm) return 0;
+  const text = tokens.map(t => t.text).join('');
+  let count = 0, idx = 0;
+  while (true) {
+    const pos = text.indexOf(searchTerm, idx);
+    if (pos === -1) break;
+    count++;
+    idx = pos + 1;
+  }
+  return count;
+}
+
 // Search & replace character-level
 export function searchReplace(tokens, search, replace) {
   if (!search) return tokens;
@@ -53,6 +82,7 @@ export const FONTS = [
 export const SIZES = [10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32, 36, 42, 48, 56, 64];
 
 export const COLORS = [
+  { hex: '#000000', label: 'Black' },
   { hex: '#f0ede6', label: 'White' },
   { hex: '#e8c547', label: 'Gold' },
   { hex: '#5ab87a', label: 'Green' },

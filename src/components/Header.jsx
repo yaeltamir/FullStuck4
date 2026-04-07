@@ -1,5 +1,5 @@
 import React from 'react';
-import './Header.css';
+import '../styles/Header.css';
 import { QuillLogoInline } from './QuillLogo';
 
 export default function Header({
@@ -7,10 +7,15 @@ export default function Header({
   onNew, onSave, onOpen, onLogout,
   onToggleSearch, searchOpen,
   onToggleKeyboard, keyboardOpen,
+  onBackToHome,
 }) {
   return (
     <header className="app-header">
       <div className="hdr-brand">
+        <button className="hbtn hbtn-home" onClick={onBackToHome} title="חזרה לבית">
+          ← בית
+        </button>
+        <span className="hdr-sep" />
         <QuillLogoInline />
         <span className="hdr-sep" />
         <span className="hdr-title">Visual Text Editor</span>

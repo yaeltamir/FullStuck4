@@ -1,5 +1,5 @@
 import React from 'react';
-import './ToolBar.css';
+import '../styles/ToolBar.css';
 import { FONTS, SIZES, COLORS } from '../utils/textModel';
 
 export default function ToolBar({ style, setStyleProp, scope, setScope, onDeleteChar, onDeleteWord, onClearAll, onUndo, undoCount, disabled }) {

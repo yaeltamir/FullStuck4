@@ -1,5 +1,5 @@
 import React from 'react';
-import './QuillLogo.css';
+import '../styles/QuillLogo.css';
 
 // The beautiful feather SVG extracted from the provided HTML
 export function FeatherSVG({ size = 120, animate = true }) {

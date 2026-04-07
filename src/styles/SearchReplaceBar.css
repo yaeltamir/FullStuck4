@@ -24,6 +24,12 @@
 }
 .srbar-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
 .srbar-btn:disabled { opacity:.35; cursor:not-allowed; }
+.srbar-count {
+  font-size: 11px; font-weight: 600; color: var(--accent);
+  background: var(--accent-dim); border: 1px solid var(--border-accent);
+  border-radius: 10px; padding: 1px 8px; white-space: nowrap;
+}
+.srbar-count--none { color: var(--red); background: var(--red-dim); border-color: rgba(192,57,43,.25); }
 .srbar-msg { font-size: 11px; color: var(--green); animation: fadeIn .2s ease; }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
 .srbar-close {

@@ -1,11 +1,12 @@
 import React from 'react';
-import './DisplayArea.css';
+import '../styles/DisplayArea.css';
 import DocWindow from './DocWindow';
 
 export default function DisplayArea({
   docs, activeDocId,
   onFocus, onClose, onTitleChange,
   cursors, onCursorChange,
+  searchTerm,
 }) {
   if (docs.length === 0) {
     return (
@@ -31,6 +32,7 @@ export default function DisplayArea({
           onTitleChange={onTitleChange}
           cursorPos={cursors[doc.id] !== undefined ? cursors[doc.id] : null}
           onCursorChange={onCursorChange}
+          searchTerm={searchTerm}
         />
       ))}
     </div>

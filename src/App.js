@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import './index.css';
+import './styles/index.css';
 
 import { getSession, setSession, saveFile, loadFile } from './utils/storage';
 import {
   defaultStyle, makeToken, newDoc,
-  applyStyleToAll, searchReplace,
+  applyStyleToAll, searchReplace, countMatches,
 } from './utils/textModel';
 import { useUndoStack } from './hooks/useUndoStack';
 
 import LoginScreen      from './components/LoginScreen';
+import HomeScreen       from './components/HomeScreen';
 import Header           from './components/Header';
 import DisplayArea      from './components/DisplayArea';
 import ToolBar          from './components/ToolBar';
@@ -58,9 +59,12 @@ export default function App() {
 
   const { stack: undoStack, push: pushUndo, pop: popUndo } = useUndoStack();
 
+  const [appView,     setAppView]     = useState('home'); // 'home' | 'editor'
+
   const [modal,       setModal]       = useState(null);
   const [closeTarget, setCloseTarget] = useState(null);
   const [showSearch,  setShowSearch]  = useState(false);
+  const [searchTerm,  setSearchTerm]  = useState('');
   const [toast,       setToast]       = useState(null);
 
   const activeDoc = docs.find(d => d.id === activeDocId) || null;
@@ -274,6 +278,10 @@ export default function App() {
     setCursor(snap.id, null);
   }
 
+  function handleSearch(term) {
+    setSearchTerm(term);
+  }
+
   function handleReplace(search, replace) {
     if (!activeDoc) return 0;
     const before = activeDoc.tokens;
@@ -291,6 +299,74 @@ export default function App() {
     setDocs(ds => [...ds, d]);
     setActiveDocId(d.id);
     setCursor(d.id, null);
+  }
+
+  // Build pre-filled tokens for a template
+  function getTemplateTokens(templateId) {
+    const st   = defaultStyle();
+    const bold = { ...st, bold: true };
+    const big  = { ...st, size: 22, bold: true };
+    const mid  = { ...st, size: 16, bold: true };
+
+    function chars(text, style) {
+      return text.split('').map(ch => makeToken(ch, style || st));
+    }
+
+    switch (templateId) {
+      case 'letter':
+        return [
+          ...chars('לכבוד,\n', bold),
+          ...chars('_____________\n\n', st),
+          ...chars('שלום רב,\n\n', st),
+          ...chars('הנדון: ', bold),
+          ...chars('___________\n\n', st),
+          ...chars('ברצוני לפנות אליכם בנוגע ל...\n\n\n', st),
+          ...chars('בכבוד רב,\n', st),
+          ...chars('___________', st),
+        ];
+      case 'report':
+        return [
+          ...chars('כותרת הדוח\n', big),
+          ...chars('תת-כותרת · תאריך\n\n', st),
+          ...chars('מבוא\n', mid),
+          ...chars('כתוב כאן את המבוא לדוח...\n\n', st),
+          ...chars('ממצאים\n', mid),
+          ...chars('כתוב כאן את הממצאים...\n\n', st),
+          ...chars('סיכום\n', mid),
+          ...chars('כתוב כאן את הסיכום...', st),
+        ];
+      case 'list':
+        return [
+          ...chars('כותרת הרשימה\n\n', big),
+          ...chars('• פריט ראשון\n', st),
+          ...chars('• פריט שני\n', st),
+          ...chars('• פריט שלישי\n', st),
+          ...chars('• פריט רביעי\n', st),
+          ...chars('• פריט חמישי\n', st),
+        ];
+      default:
+        return [];
+    }
+  }
+
+  // Called from HomeScreen – create new doc and go to editor
+  function handleNewFromHome(templateId = 'blank') {
+    const tokens = getTemplateTokens(templateId);
+    const d = {
+      ...newDoc('Doc ' + (docs.length + 1)),
+      tokens,
+      dirty: tokens.length > 0,
+    };
+    setDocs(ds => [...ds, d]);
+    setActiveDocId(d.id);
+    setCursor(d.id, null);
+    setAppView('editor');
+  }
+
+  // Called from HomeScreen – open saved file and go to editor
+  function handleOpenFromHome(name) {
+    handleOpenFile(name);
+    setAppView('editor');
   }
 
   function requestClose(id) {
@@ -337,10 +413,22 @@ export default function App() {
 
   function handleLogout() {
     setSession(''); setUser(''); setDocs([]); setActiveDocId(null); setCursors({});
+    setAppView('home');
   }
 
   if (!user) {
-    return <LoginScreen onLogin={u => { setUser(u); setSession(u); }} />;
+    return <LoginScreen onLogin={u => { setUser(u); setSession(u); setAppView('home'); }} />;
+  }
+
+  if (appView === 'home') {
+    return (
+      <HomeScreen
+        user={user}
+        onNew={handleNewFromHome}
+        onOpenFile={handleOpenFromHome}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   return (
@@ -356,6 +444,7 @@ export default function App() {
         searchOpen={showSearch}
         onToggleKeyboard={() => setKeyboardOpen(s => !s)}
         keyboardOpen={keyboardOpen}
+        onBackToHome={() => setAppView('home')}
       />
 
       <DisplayArea
@@ -366,12 +455,15 @@ export default function App() {
         onTitleChange={handleTitleChange}
         cursors={cursors}
         onCursorChange={handleCursorChange}
+        searchTerm={searchTerm}
       />
 
       {showSearch && (
         <SearchReplaceBar
           onReplace={handleReplace}
-          onClose={() => setShowSearch(false)}
+          onClose={() => { setShowSearch(false); setSearchTerm(''); }}
+          onSearch={handleSearch}
+          matchCount={activeDoc ? countMatches(activeDoc.tokens, searchTerm) : 0}
           disabled={!activeDoc}
         />
       )}
