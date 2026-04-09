@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import '../styles/HomeScreen.css';
 import { listFiles } from '../utils/storage';
 import { QuillLogoInline } from './QuillLogo';
+import { FileBrowser } from './Modals';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -85,12 +86,11 @@ const TEMPLATES = [
 
 export default function HomeScreen({ user, onNew, onOpenFile, onLogout }) {
   const [files, setFiles] = useState([]);
+  const [showBrowser, setShowBrowser] = useState(false);
 
   useEffect(() => {
     setFiles(listFiles(user));
   }, [user]);
-
-  const totalChars = files.reduce((sum, f) => sum + f.charCount, 0);
 
   return (
     <div className="hs-root">
@@ -114,7 +114,7 @@ export default function HomeScreen({ user, onNew, onOpenFile, onLogout }) {
 
           <button
             className="hs-nav-item"
-            onClick={() => files.length > 0 && onOpenFile(files[0].name)}
+            onClick={() => setShowBrowser(true)}
             disabled={files.length === 0}
           >
             <span className="hs-nav-icon">📂</span>
@@ -127,11 +127,7 @@ export default function HomeScreen({ user, onNew, onOpenFile, onLogout }) {
           <div className="hs-stat-label">סביבת העבודה שלי</div>
           <div className="hs-stat-row">
             <span className="hs-stat-val">{files.length}</span>
-            <span className="hs-stat-desc">מסמכים</span>
-          </div>
-          <div className="hs-stat-row">
-            <span className="hs-stat-val">{totalChars.toLocaleString()}</span>
-            <span className="hs-stat-desc">תווים סה״כ</span>
+            <span className="hs-stat-desc">מסמכים שמורים</span>
           </div>
         </div>
 
@@ -182,7 +178,7 @@ export default function HomeScreen({ user, onNew, onOpenFile, onLogout }) {
             <h2 className="hs-section-title">חדש</h2>
             <div className="hs-templates">
               {TEMPLATES.map(tpl => (
-                <button key={tpl.id} className="hs-template-card" onClick={onNew}>
+                <button key={tpl.id} className="hs-template-card" onClick={() => onNew(tpl.id)}>
                   <div className="hs-template-preview">
                     {tpl.preview}
                   </div>
@@ -228,6 +224,13 @@ export default function HomeScreen({ user, onNew, onOpenFile, onLogout }) {
 
         </div>
       </main>
+      {showBrowser && (
+        <FileBrowser
+          user={user}
+          onOpen={name => { setShowBrowser(false); onOpenFile(name); }}
+          onClose={() => setShowBrowser(false)}
+        />
+      )}
     </div>
   );
 }
