@@ -1,6 +1,6 @@
 import React from 'react';
 import '../styles/ToolBar.css';
-import { FONTS, SIZES, COLORS } from '../utils/textModel';
+import { FONTS, SIZES, COLORS } from '../data/data';
 
 export default function ToolBar({ style, setStyleProp, scope, setScope, onDeleteChar, onDeleteWord, onClearAll, onUndo, undoCount, disabled }) {
 
@@ -11,8 +11,8 @@ export default function ToolBar({ style, setStyleProp, scope, setScope, onDelete
         <span className="tb-label">Font</span>
         <select
           className="tb-select"
-          value={style.font}
-          onChange={e => setStyleProp('font', e.target.value)}
+          value={style.fontFamily}
+          onChange={e => setStyleProp('fontFamily', e.target.value)}
           disabled={disabled}
         >
           {FONTS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
@@ -24,8 +24,8 @@ export default function ToolBar({ style, setStyleProp, scope, setScope, onDelete
         <span className="tb-label">Size</span>
         <select
           className="tb-select tb-select--sm"
-          value={style.size}
-          onChange={e => setStyleProp('size', Number(e.target.value))}
+          value={style.fontSize}
+          onChange={e => setStyleProp('fontSize', Number(e.target.value))}
           disabled={disabled}
         >
           {SIZES.map(s => <option key={s}>{s}</option>)}
@@ -34,17 +34,18 @@ export default function ToolBar({ style, setStyleProp, scope, setScope, onDelete
 
       <div className="tb-sep" />
 
-      {/* Bold / Italic */}
+      {/* Bold */}
       <button
-        className={`tb-btn ${style.bold ? 'tb-btn--active' : ''}`}
-        onClick={() => setStyleProp('bold', !style.bold)}
+        className={`tb-btn ${style.fontWeight === 'bold' ? 'tb-btn--active' : ''}`}
+        onClick={() => setStyleProp('fontWeight', style.fontWeight === 'bold' ? 'normal' : 'bold')}
         disabled={disabled}
         title="Bold"
       ><b>B</b></button>
 
+      {/* Italic */}
       <button
-        className={`tb-btn ${style.italic ? 'tb-btn--active' : ''}`}
-        onClick={() => setStyleProp('italic', !style.italic)}
+        className={`tb-btn ${style.fontStyle === 'italic' ? 'tb-btn--active' : ''}`}
+        onClick={() => setStyleProp('fontStyle', style.fontStyle === 'italic' ? 'normal' : 'italic')}
         disabled={disabled}
         title="Italic"
       ><i>I</i></button>
@@ -88,10 +89,10 @@ export default function ToolBar({ style, setStyleProp, scope, setScope, onDelete
 
       <div className="tb-sep" />
 
-      {/* Actions */}
+      {/* Delete actions */}
       <button className="tb-btn tb-btn--danger" onClick={onDeleteChar} disabled={disabled} title="Delete character (⌫)">⌫</button>
       <button className="tb-btn tb-btn--danger" onClick={onDeleteWord} disabled={disabled} title="Delete word">⌦W</button>
-      <button className="tb-btn tb-btn--danger" onClick={onClearAll} disabled={disabled} title="Clear all">✕ All</button>
+      <button className="tb-btn tb-btn--danger" onClick={onClearAll}   disabled={disabled} title="Clear all">✕ All</button>
 
       <div className="tb-sep" />
 

@@ -3,9 +3,10 @@ import './styles/index.css';
 
 import { getSession, setSession, saveFile, loadFile } from './utils/storage';
 import {
-  defaultStyle, makeToken, newDoc,
+  defaultStyle, makeToken, newDoc, deserializeTokens,
   applyStyleToAll, searchReplace, countMatches,
 } from './utils/textModel';
+import Style from './data/Style';
 import { useUndoStack } from './hooks/useUndoStack';
 
 import LoginScreen      from './components/LoginScreen';
@@ -174,7 +175,12 @@ export default function App() {
 
   // ── Style prop ──
   function setStyleProp(prop, val) {
-    setStyle(s => ({ ...s, [prop]: val }));
+    setStyle(s => {
+      const next = new Style();
+      Object.assign(next, s);
+      next[prop] = val;
+      return next;
+    });
     if (scope === 'all' && activeDoc) {
       pushUndo({ id: activeDocId, tokens: activeDoc.tokens });
       updateDoc(activeDocId, d => ({ tokens: applyStyleToAll(d.tokens, prop, val), dirty: true }));
@@ -303,10 +309,10 @@ export default function App() {
 
   // Build pre-filled tokens for a template
   function getTemplateTokens(templateId) {
-    const st   = defaultStyle();
-    const bold = { ...st, bold: true };
-    const big  = { ...st, size: 22, bold: true };
-    const mid  = { ...st, size: 16, bold: true };
+    const st   = new Style();
+    const bold = Object.assign(new Style(), st, { fontWeight: 'bold' });
+    const big  = Object.assign(new Style(), st, { fontSize: 22, fontWeight: 'bold' });
+    const mid  = Object.assign(new Style(), st, { fontSize: 16, fontWeight: 'bold' });
 
     function chars(text, style) {
       return text.split('').map(ch => makeToken(ch, style || st));
@@ -399,7 +405,7 @@ export default function App() {
     if (already) { setActiveDocId(already.id); setModal(null); return; }
     const data = loadFile(user, name);
     if (!data) return;
-    const d = { ...newDoc(data.title || name), tokens: data.tokens || [], savedName: name, dirty: false };
+    const d = { ...newDoc(data.title || name), tokens: deserializeTokens(data.tokens), savedName: name, dirty: false };
     setDocs(ds => [...ds, d]);
     setActiveDocId(d.id);
     setCursor(d.id, null);

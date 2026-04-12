@@ -1,13 +1,8 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect } from 'react';
 import '../styles/DocWindow.css';
 import { findMatchIndices } from '../utils/textModel';
 
-// Detect if a string contains Hebrew characters
-function isHebrew(text) {
-  return /[\u0590-\u05FF\uFB1D-\uFB4F]/.test(text);
-}
-
-// Determine text direction based on first strong character in doc
+// Determine text direction based on first strong character in the document
 function getDocDirection(tokens) {
   const text = tokens.map(t => t.text).join('');
   for (const ch of text) {
@@ -23,44 +18,37 @@ export default function DocWindow({
   onFocus,
   onClose,
   onTitleChange,
-  // cursor state lifted to App
   cursorPos,       // index into tokens (null = end)
   onCursorChange,  // (docId, pos) => void
-  // needed so App can insert/delete at cursor
-  onContentClick,  // (docId) => void
-  searchTerm,      // highlight matches
+  searchTerm,
 }) {
   const contentRef = useRef(null);
   const dir = getDocDirection(doc.tokens);
 
   // ── Render tokens as styled spans ──
-  // Each span gets data-idx so click → cursor position mapping works
   function buildContent() {
     if (doc.tokens.length === 0) return null;
     const matchIndices = searchTerm ? findMatchIndices(doc.tokens, searchTerm) : new Set();
 
     return doc.tokens.map((t, i) => {
-      const isMatch = matchIndices.has(i);
-      const st = {
-        fontFamily: t.font === 'inherit' ? undefined : t.font,
-        fontSize: t.size + 'px',
-        color: t.color,
-        fontWeight: t.bold ? 'bold' : 'normal',
-        fontStyle: t.italic ? 'italic' : 'normal',
-        cursor: 'text',
-        // search highlight
-        background: isMatch ? 'rgba(255, 200, 0, 0.45)' : undefined,
-        borderRadius: isMatch ? '2px' : undefined,
-        // highlight token after cursor position
-        outline: (isActive && cursorPos === i) ? '1px solid rgba(45,125,70,0.5)' : undefined,
-        borderLeft: (isActive && cursorPos === i && dir === 'ltr') ? '2px solid #2d7d46' : undefined,
-        borderRight: (isActive && cursorPos === i && dir === 'rtl') ? '2px solid #2d7d46' : undefined,
-      };
+      const isMatch  = matchIndices.has(i);
+      const isCursor = isActive && cursorPos === i;
+
+      // t.style is a Style instance with CSS-ready property names —
+      // spread it directly and layer UI decorations on top
       return (
         <span
           key={i}
           data-idx={i}
-          style={st}
+          style={{
+            ...t.style,
+            cursor: 'text',
+            background:   isMatch  ? 'rgba(255, 200, 0, 0.45)'      : undefined,
+            borderRadius: isMatch  ? '2px'                           : undefined,
+            outline:      isCursor ? '1px solid rgba(45,125,70,0.5)' : undefined,
+            borderLeft:   (isCursor && dir === 'ltr') ? '2px solid #2d7d46' : undefined,
+            borderRight:  (isCursor && dir === 'rtl') ? '2px solid #2d7d46' : undefined,
+          }}
           onClick={e => {
             e.stopPropagation();
             onFocus(doc.id);
@@ -73,15 +61,15 @@ export default function DocWindow({
     });
   }
 
-  // Click on empty area → cursor at end
+  // Click on empty area → move cursor to end
   function handleContentClick(e) {
     onFocus(doc.id);
     if (e.target === contentRef.current) {
-      onCursorChange(doc.id, null); // null = end
+      onCursorChange(doc.id, null);
     }
   }
 
-  // Auto-scroll: when cursor is at end, scroll to bottom
+  // Auto-scroll to bottom when cursor is at end
   useEffect(() => {
     if (isActive && cursorPos === null && contentRef.current) {
       contentRef.current.scrollTop = contentRef.current.scrollHeight;
@@ -128,7 +116,7 @@ export default function DocWindow({
         style={{ textAlign: dir === 'rtl' ? 'right' : 'left' }}
       >
         {buildContent()}
-        {/* Blinking cursor shown at end when active and cursorPos=null */}
+        {/* Blinking cursor at end of document when active */}
         {isActive && (
           <span
             className="doc-cursor"

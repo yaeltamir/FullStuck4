@@ -1,21 +1,22 @@
 import React from 'react';
 import '../styles/Keyboard.css';
 import Key from './Key';
-import { KEYBOARDS } from '../utils/textModel';
+import { LanguagesArray } from '../data/data';
 
 export default function Keyboard({ lang, setLang, shiftOn, setShiftOn, onChar, onEnter, onDeleteChar, onDeleteWord, disabled }) {
-  const layoutKey = lang === 'EN' && shiftOn ? 'EN_SHIFT' : lang;
-  const rows = KEYBOARDS[layoutKey] || KEYBOARDS.EN;
+  // Find the matching Language instance (EN_SHIFT when shift is active)
+  const activeName = lang === 'EN' && shiftOn ? 'EN_SHIFT' : lang;
+  const langObj = LanguagesArray.find(l => l.name === activeName) || LanguagesArray[0];
+  const rows = langObj.rows;
 
   function handleKey(ch) {
     if (disabled) return;
-    if (ch === ' ') { onChar(' '); return; }
     onChar(ch);
   }
 
   return (
     <div className={`keyboard-area ${disabled ? 'keyboard-area--disabled' : ''}`}>
-      {/* Lang tabs */}
+      {/* Language tabs — only show the user-facing languages (not EN_SHIFT) */}
       <div className="kb-lang-row">
         <div className="kb-lang-tabs">
           {['EN', 'HE', 'EMOJI'].map(l => (
@@ -51,12 +52,12 @@ export default function Keyboard({ lang, setLang, shiftOn, setShiftOn, onChar, o
               />
             ))}
 
-            {/* Extra keys at end of certain rows */}
+            {/* Extra action keys at end of certain rows */}
             {ri === 0 && (
-              <Key label="\b" display="⌫ Del" wider isSpecial onClick={() => !disabled && onDeleteChar()} />
+              <Key label="\b"  display="⌫ Del"    wider isSpecial onClick={() => !disabled && onDeleteChar()} />
             )}
             {ri === 1 && (
-              <Key label="\n" display="↵ Enter" wider isSpecial onClick={() => !disabled && onEnter()} />
+              <Key label="\n"  display="↵ Enter"  wider isSpecial onClick={() => !disabled && onEnter()} />
             )}
             {ri === 2 && (
               <Key label="\bw" display="Del Word" wider isSpecial onClick={() => !disabled && onDeleteWord()} />
