@@ -45,6 +45,28 @@ export function applyStyleToAll(tokens, prop, val) {
   });
 }
 
+// Apply a single style property to tokens from cursor position forward
+export function applyStyleFromCursor(tokens, cursor, prop, val) {
+  return tokens.map((t, i) => {
+    if (i < cursor) return t;
+    const s = new Style();
+    Object.assign(s, t.style);
+    s[prop] = val;
+    return new Character(t.text, s);
+  });
+}
+
+// Apply a single style property to selected tokens [start, end] inclusive
+export function applyStyleToSelection(tokens, start, end, prop, val) {
+  return tokens.map((t, i) => {
+    if (i < start || i > end) return t;
+    const s = new Style();
+    Object.assign(s, t.style);
+    s[prop] = val;
+    return new Character(t.text, s);
+  });
+}
+
 // ─── SEARCH UTILITIES ───
 
 // Returns a Set of token indices that are part of any match for searchTerm

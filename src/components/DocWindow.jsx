@@ -19,7 +19,8 @@ export default function DocWindow({
   onClose,
   onTitleChange,
   cursorPos,       // index into tokens (null = end)
-  onCursorChange,  // (docId, pos) => void
+  onCursorChange,  // (docId, pos, isShiftClick) => void
+  selection,       // [startIdx, endIdx] or null
   searchTerm,
 }) {
   const contentRef = useRef(null);
@@ -29,10 +30,12 @@ export default function DocWindow({
   function buildContent() {
     if (doc.tokens.length === 0) return null;
     const matchIndices = searchTerm ? findMatchIndices(doc.tokens, searchTerm) : new Set();
+    const selectionSet = selection ? new Set(Array.from({ length: selection[1] - selection[0] + 1 }, (_, i) => selection[0] + i)) : new Set();
 
     return doc.tokens.map((t, i) => {
       const isMatch  = matchIndices.has(i);
       const isCursor = isActive && cursorPos === i;
+      const isSelected = selectionSet.has(i);
 
       // t.style is a Style instance with CSS-ready property names —
       // spread it directly and layer UI decorations on top
@@ -43,16 +46,17 @@ export default function DocWindow({
           style={{
             ...t.style,
             cursor: 'text',
-            background:   isMatch  ? 'rgba(255, 200, 0, 0.45)'      : undefined,
+            background:   isSelected ? 'rgba(100, 180, 255, 0.3)'    : isMatch  ? 'rgba(255, 200, 0, 0.45)'      : undefined,
             borderRadius: isMatch  ? '2px'                           : undefined,
             outline:      isCursor ? '1px solid rgba(45,125,70,0.5)' : undefined,
             borderLeft:   (isCursor && dir === 'ltr') ? '2px solid #2d7d46' : undefined,
             borderRight:  (isCursor && dir === 'rtl') ? '2px solid #2d7d46' : undefined,
           }}
           onClick={e => {
+            console.log('Token click: i=' + i + ', shiftKey=' + e.shiftKey + ', ctrlKey=' + e.ctrlKey);
             e.stopPropagation();
             onFocus(doc.id);
-            onCursorChange(doc.id, i);
+            onCursorChange(doc.id, i, e.shiftKey);
           }}
         >
           {t.text}
@@ -63,9 +67,11 @@ export default function DocWindow({
 
   // Click on empty area → move cursor to end
   function handleContentClick(e) {
+    console.log('handleContentClick: target=' + e.target.tagName + ', contentRef=' + (e.target === contentRef.current ? 'YES' : 'NO'));
     onFocus(doc.id);
     if (e.target === contentRef.current) {
-      onCursorChange(doc.id, null);
+      console.log('Clicking empty area - moving to end');
+      onCursorChange(doc.id, null, e.shiftKey);
     }
   }
 

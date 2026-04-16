@@ -6,6 +6,7 @@ export default function DisplayArea({
   docs, activeDocId,
   onFocus, onClose, onTitleChange,
   cursors, onCursorChange,
+  selections,
   searchTerm,
 }) {
   if (docs.length === 0) {
@@ -32,6 +33,7 @@ export default function DisplayArea({
           onTitleChange={onTitleChange}
           cursorPos={cursors[doc.id] !== undefined ? cursors[doc.id] : null}
           onCursorChange={onCursorChange}
+          selection={selections[doc.id] || null}
           searchTerm={searchTerm}
         />
       ))}

@@ -4,7 +4,7 @@ import './styles/index.css';
 import { getSession, setSession, saveFile, loadFile } from './utils/storage';
 import {
   defaultStyle, makeToken, newDoc, deserializeTokens,
-  applyStyleToAll, searchReplace, countMatches,
+  applyStyleToAll, applyStyleFromCursor, applyStyleToSelection, searchReplace, countMatches,
 } from './utils/textModel';
 import Style from './data/Style';
 import { useUndoStack } from './hooks/useUndoStack';
@@ -52,6 +52,9 @@ export default function App() {
   // cursors[docId] = null (end) | number (before that index)
   const [cursors, setCursors] = useState({});
 
+  // selections[docId] = null | [startIdx, endIdx] (both inclusive)
+  const [selections, setSelections] = useState({});
+
   const [style,        setStyle]        = useState(defaultStyle);
   const [scope,        setScope]        = useState('forward');
   const [lang,         setLang]         = useState('EN');
@@ -87,10 +90,40 @@ export default function App() {
     setCursors(prev => ({ ...prev, [docId]: pos }));
   }
 
+  function setSelection(docId, sel) {
+    setSelections(prev => ({ ...prev, [docId]: sel }));
+  }
+
   // Called when user clicks a token or empty area in DocWindow
-  function handleCursorChange(docId, pos) {
+  function handleCursorChange(docId, pos, isShiftClick) {
     setActiveDocId(docId);
-    setCursor(docId, pos);
+    console.log('handleCursorChange: docId=' + docId + ', pos=' + pos + ', isShiftClick=' + isShiftClick);
+    if (isShiftClick && selections[docId]) {
+      // Extend selection
+      const [start, end] = selections[docId];
+      if (pos < start) {
+        console.log('Extending selection to [' + pos + ', ' + end + ']');
+        setSelection(docId, [pos, end]);
+      } else {
+        console.log('Extending selection to [' + start + ', ' + pos + ']');
+        setSelection(docId, [start, pos]);
+      }
+    } else if (isShiftClick) {
+      // Start new selection from cursor to clicked position
+      const currentCursor = cursors[docId];
+      console.log('Starting new selection from cursor', currentCursor, 'to', pos);
+      if (currentCursor !== undefined && currentCursor !== null) {
+        const start = Math.min(currentCursor, pos);
+        const end = Math.max(currentCursor, pos);
+        console.log('New selection [' + start + ', ' + end + ']');
+        setSelection(docId, [start, end]);
+      }
+    } else {
+      // Normal click - clear selection and move cursor
+      console.log('Normal click - clearing selection');
+      setCursor(docId, pos);
+      setSelection(docId, null);
+    }
   }
 
   // Detect RTL from doc tokens
@@ -175,15 +208,32 @@ export default function App() {
 
   // ── Style prop ──
   function setStyleProp(prop, val) {
+    if (!activeDoc) return;
+    
     setStyle(s => {
       const next = new Style();
       Object.assign(next, s);
       next[prop] = val;
       return next;
     });
-    if (scope === 'all' && activeDoc) {
-      pushUndo({ id: activeDocId, tokens: activeDoc.tokens });
+    
+    // Save undo snapshot
+    pushUndo({ id: activeDocId, tokens: activeDoc.tokens });
+    
+    const sel = selections[activeDocId];
+    console.log('setStyleProp:', prop, val, 'selection:', sel);
+    if (sel) {
+      // Apply to selection
+      const [start, end] = sel;
+      console.log('Applying to selection [' + start + ', ' + end + ']');
+      updateDoc(activeDocId, d => ({ tokens: applyStyleToSelection(d.tokens, start, end, prop, val), dirty: true }));
+    } else if (scope === 'all') {
+      console.log('Applying to all');
       updateDoc(activeDocId, d => ({ tokens: applyStyleToAll(d.tokens, prop, val), dirty: true }));
+    } else if (scope === 'forward') {
+      const cursor = getCursor(activeDocId, activeDoc.tokens.length);
+      console.log('Applying from cursor', cursor);
+      updateDoc(activeDocId, d => ({ tokens: applyStyleFromCursor(d.tokens, cursor, prop, val), dirty: true }));
     }
   }
 
@@ -202,6 +252,7 @@ export default function App() {
     ];
 
     updateDoc(activeDocId, () => ({ tokens: newTokens, dirty: true }));
+    setSelection(activeDocId, null);
 
     // Advance cursor (stay positional unless at end)
     if (cursors[activeDocId] === null || cursors[activeDocId] === undefined) {
@@ -227,6 +278,7 @@ export default function App() {
       ...doc.tokens.slice(cur),
     ];
     updateDoc(activeDocId, () => ({ tokens: newTokens, dirty: true }));
+    setSelection(activeDocId, null);
 
     // Move cursor back one
     if (cursors[activeDocId] === null) {
@@ -249,6 +301,7 @@ export default function App() {
       ...doc.tokens.slice(cur + 1),
     ];
     updateDoc(activeDocId, () => ({ tokens: newTokens, dirty: true }));
+    setSelection(activeDocId, null);
     // cursor stays at same position
   }
 
@@ -268,6 +321,7 @@ export default function App() {
     const newTokens = [...doc.tokens.slice(0, i), ...doc.tokens.slice(cur)];
     updateDoc(activeDocId, () => ({ tokens: newTokens, dirty: true }));
     setCursor(activeDocId, i);
+    setSelection(activeDocId, null);
   }
 
   function handleClearAll() {
@@ -275,6 +329,7 @@ export default function App() {
     pushUndo({ id: activeDocId, tokens: activeDoc.tokens });
     updateDoc(activeDocId, () => ({ tokens: [], dirty: true }));
     setCursor(activeDocId, null);
+    setSelection(activeDocId, null);
   }
 
   function handleUndo() {
@@ -282,6 +337,7 @@ export default function App() {
     if (!snap) return;
     updateDoc(snap.id, () => ({ tokens: snap.tokens, dirty: true }));
     setCursor(snap.id, null);
+    setSelection(snap.id, null);
   }
 
   function handleSearch(term) {
@@ -461,6 +517,7 @@ export default function App() {
         onTitleChange={handleTitleChange}
         cursors={cursors}
         onCursorChange={handleCursorChange}
+        selections={selections}
         searchTerm={searchTerm}
       />
 
